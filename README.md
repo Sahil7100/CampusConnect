@@ -1,109 +1,134 @@
-# CampusConnect 🎒
+# CampusConnect
 
-CampusConnect is a modern, high-end, full-stack Lost & Found web application tailored for educational campuses. Built using the **MERN** stack (MongoDB, Express, React, Node.js), it connects students who have lost personal belongings with finders or administrators who have retrieved them.
-
----
-
-## 🌟 Key Features
-
-### For Students
-* **Report Lost Items**: Submit detailed reports of lost belongings, including category, description, last-seen location, date, and image uploads.
-* **Report Found Items**: Share details of items found on campus to help find their rightful owners.
-* **Claim Management**: Submit claims for found items with verified descriptions, proof of ownership, and Student ID verification.
-* **Personal Dashboard**: Track submitted lost items, found items, and claim requests in a centralized view.
-
-### For Administrators
-* **Centralized Claim Processing**: Approve, reject, or mark claims as returned.
-* **Unified Metrics**: Real-time admin dashboard tracking total lost reports, active claims, resolved items, and system statistics.
-* **User Management**: Monitor campus users and enforce security rules.
-
-### Premium Design & UX
-* **High-End Glassmorphic Styling**: Sleek UI designed with Outfit typography, custom scrollbars, and dynamic blurred background overlays.
-* **Dual-Theme Support**: Instant transitions between sophisticated light and dark modes with customized HSL color systems.
-* **Dedicated About Page**: Showcases app details and developer portfolios (Email, LinkedIn, GitHub) using interactive, clean SVG buttons.
+A full-stack campus **Lost & Found** management platform built with Node.js (ES Modules), Express 5, MongoDB, WebSockets, and React 19 + Vite. CampusConnect gives students and campus administrators a single real-time portal to report misplaced belongings, catalog found items, verify ownership claims, and coordinate safe returns.
 
 ---
 
-## 🛠️ Technology Stack
+## Core Capabilities
 
-* **Frontend**: React (Vite), React Router (v7), Context API (Auth & Theme), Vanilla CSS.
-* **Backend**: Node.js, Express, MongoDB, Mongoose ODM.
-* **File Uploads**: Multer, Cloudinary (Direct image streaming, scaling, and quality compression).
-* **Security & Auth**: JSON Web Tokens (JWT), role-based middleware (`protect`, `isAdmin`), and bcrypt password hashing.
+| Role | Capabilities |
+| :--- | :--- |
+| **Students** | Publish lost or found reports with Cloudinary photo uploads, search and filter live feeds by category/location, submit proof-of-ownership claims, track statuses in **My Claims**, and receive real-time alerts. |
+| **Administrators** | Review pending claims in the **Admin Moderation** hub, inspect claimant details and proof, approve or reject claims with feedback, mark approved items as handed back, and manage platform users. |
+
+### Highlights
+- **Real-Time Alerting (`ws`)**: Authenticated WebSocket connections broadcast newly reported items, smart keyword matches between lost and found items, and claim status updates directly to toast popups and the notification center.
+- **Role-Separated Workflows**: Students file and track claims; administrators focus exclusively on moderation (`/admin`) and cannot submit claims.
+- **Modern Cobalt & Emerald Interface**: Responsive glassmorphic UI with persistent Light/Dark mode switching, custom SVG branding, and Outfit typography.
+- **Security & Validation**: JWT authentication, `bcryptjs` password hashing, `helmet` security headers, auth endpoint rate limiting, and startup environment validation (`config/envCheck.js`).
 
 ---
 
-## 📁 Repository Structure
+## Tech Stack
+
+- **Frontend**: React 19, Vite 8, React Router v7, Context API (`AuthContext`, `ThemeContext`, `NotificationContext`), Vanilla CSS
+- **Backend**: Node.js (ES Modules), Express 5, Mongoose ODM, `ws` WebSocket server
+- **Media & Storage**: MongoDB Atlas, Multer, Cloudinary (`multer-storage-cloudinary`)
+- **Security**: JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, `helmet`, `express-rate-limit`, CORS
+
+---
+
+## Project Layout
 
 ```text
 CampusConnect/
-├── client/                 # React SPA (Vite)
-│   ├── public/             # Static icons and assets
-│   ├── src/
-│   │   ├── assets/         # App logos and illustrations
-│   │   ├── components/     # Reusable UI components (GlassCard, ItemCard, etc.)
-│   │   ├── context/        # Auth & Theme state providers
-│   │   ├── pages/          # Main application views (Dashboard, Admin panel, etc.)
-│   │   ├── services/       # API integrations with backend services
-│   │   ├── App.jsx         # App router and layouts
-│   │   └── index.css       # Core stylesheets and variables
-├── config/                 # Database configuration
-├── controllers/            # Request handlers & business logic
-├── middleware/             # Authentication & media upload guards
-├── models/                 # Mongoose schemas (User, LostItem, FoundItem, Claim)
-├── routes/                 # API endpoints
-├── server.js               # Node.js Express server entrypoint
-└── package.json            # Node.js project configuration
+├── config/
+│   ├── db.js                  # MongoDB connection setup
+│   └── envCheck.js            # Required environment variable guard
+├── controllers/               # Route handlers (auth, lost, found, claims, admin, notifications)
+├── middleware/
+│   ├── auth.js                # JWT protect & admin role middleware
+│   └── upload.js              # Multer + Cloudinary image upload config (5 MB max)
+├── models/                    # Mongoose schemas (User, LostItem, FoundItem, Claim, Notification)
+├── routes/                    # Express API routers mounted under /api/*
+├── services/
+│   ├── notificationService.js # DB notifications + smart lost/found keyword matching
+│   └── socketService.js       # Authenticated WebSocket server (/ws) & heartbeat pruning
+├── client/
+│   ├── public/                # CampusConnect SVG favicon & static assets
+│   └── src/
+│       ├── components/        # Navbar, Footer, GlassCard, ItemCard, MetricCard, Toasts
+│       ├── context/           # Auth, Theme, and Notification providers
+│       ├── pages/             # Dashboard, ReportItem, MyClaims, AdminDashboard, LoginRegister, AboutApp
+│       ├── services/api.js    # Fetch wrapper for backend REST endpoints
+│       ├── App.jsx            # Client routes & role-based route guards
+│       └── index.css          # Light/Dark Cobalt & Emerald design tokens
+├── .env.example               # Environment template
+├── package.json               # Root ESM configuration & scripts
+└── server.js                  # Express + WebSocket entrypoint & production SPA server
 ```
 
 ---
 
-## 🚀 Getting Started
+## API & WebSocket Endpoints
+
+| Endpoint | Purpose |
+| :--- | :--- |
+| `POST /api/auth/register`, `POST /api/auth/login` | Account registration & JWT login (rate-limited) |
+| `GET \| PUT /api/auth/me` | Fetch or update authenticated user profile |
+| `GET \| POST /api/lost`, `GET \| PUT \| DELETE /api/lost/:id` | Lost item CRUD, search, pagination, and `/api/lost/my` |
+| `GET \| POST /api/found`, `GET \| PUT \| DELETE /api/found/:id` | Found item CRUD, search, pagination, and `/api/found/my` |
+| `POST /api/claims`, `GET /api/claims/my` | Student claim submission & personal claim tracking |
+| `GET /api/claims`, `PUT /api/claims/:id/review`, `PUT /api/claims/:id/return` | Admin claim queue, review decisions, and return completion |
+| `GET \| DELETE /api/notifications`, `PUT /api/notifications/read-all` | Notification feed, unread counts, and read/delete actions |
+| `GET /api/admin/stats`, `/api/admin/activity`, `/api/admin/users` | Admin metrics, recent activity, and user role management |
+| `GET /api/health` | Service health check |
+| `WS /ws?token=<jwt>` | Real-time notification and broadcast channel |
+
+---
+
+## Local Setup
 
 ### Prerequisites
-* [Node.js](https://nodejs.org/) (v16+ recommended)
-* [MongoDB](https://www.mongodb.com/) (Local server or MongoDB Atlas Cluster)
-* [Cloudinary](https://cloudinary.com/) Account (for image uploads)
+- **Node.js** v18+ (tested on Node v22 with native ES Modules)
+- **MongoDB** (Atlas cluster or local MongoDB instance)
+- **Cloudinary** account for item photo storage
 
-### 1. Server Configuration
-Clone the repository, navigate to the root directory, and install backend dependencies:
+### 1. Install Dependencies
 ```bash
 npm install
+npm install --prefix client
 ```
 
-Create a `.env` file in the root folder using `.env.example` as a template:
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` in the project root and populate your credentials:
 ```env
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret_token
-CLOUDINARY_CLOUD_NAME=your_cloudinary_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+NODE_ENV=development
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/CampusConnect?retryWrites=true&w=majority
+JWT_SECRET=your_jwt_secret_here
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
 CLIENT_URL=http://localhost:5173
 ```
 
-Start the backend server in development mode:
+### 3. Run in Development
+Start the backend API + WebSocket server:
 ```bash
 npm run dev
 ```
-The server will run on `http://localhost:5000`.
 
-### 2. Client Configuration
-Open a new terminal window, navigate to the `client/` folder, and install dependencies:
+In a second terminal, start the Vite frontend dev server:
 ```bash
-cd client
-npm install
+npm run dev --prefix client
+```
+- Client: `http://localhost:5173`
+- API & WebSocket server: `http://localhost:5000`
+
+### 4. Production Build & Run
+Build the client bundle and serve both API and static frontend from Express:
+```bash
+npm run build
+NODE_ENV=production npm start
 ```
 
-Start the Vite development server:
-```bash
-npm run dev
-```
-The client app will open on `http://localhost:5173`.
+### Creating an Admin Account
+All public registrations default to the `student` role. To grant admin privileges, register an account and update its `role` field from `"student"` to `"admin"` in your MongoDB `users` collection.
 
 ---
 
-## 📄 License
-This project is licensed under the **MIT License**.
+## Author & License
 
-Copyright (c) 2026 Sahil Chaurasia. All rights reserved.
+Developed and maintained by **Sahil Chaurasia** ([GitHub](https://github.com/Sahil7100) · [LinkedIn](https://www.linkedin.com/in/sahilchaurasia03/) · sahilchaurasia7100@gmail.com).  
+Released under the [MIT License](LICENSE).
