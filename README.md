@@ -125,10 +125,3 @@ NODE_ENV=production npm start
 
 ### Creating an Admin Account
 All public registrations default to the `student` role. To grant admin privileges, register an account and update its `role` field from `"student"` to `"admin"` in your MongoDB `users` collection.
-
----
-
-## Author & License
-
-Developed and maintained by **Sahil Chaurasia** ([GitHub](https://github.com/Sahil7100) · [LinkedIn](https://www.linkedin.com/in/sahilchaurasia03/) · sahilchaurasia7100@gmail.com).  
-Released under the [MIT License](LICENSE).
