@@ -396,7 +396,7 @@ const Dashboard = () => {
                   item={item}
                   type={feedType}
                   currentUserId={user?._id}
-                  onActionClick={handleOpenClaimModal}
+                  onActionClick={user?.role === 'admin' ? null : handleOpenClaimModal}
                 />
               ))}
             </div>

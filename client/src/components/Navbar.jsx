@@ -33,17 +33,9 @@ const Navbar = () => {
         marginBottom: '32px',
       }}
     >
-        <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
+      <div className="container navbar-inner">
         {/* Logo / Home link */}
-        <Link
-          to="/"
-          style={{
-            textDecoration: 'none',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-          }}
-        >
+        <Link to="/" className="navbar-brand">
           <div
             style={{
               width: '40px',
@@ -86,67 +78,49 @@ const Navbar = () => {
 
         {/* Navigation Middle Links */}
         {user && (
-          <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="navbar-links">
             <Link
               to="/"
+              className="navbar-link"
               style={{
-                padding: '8px 14px',
-                borderRadius: '10px',
-                textDecoration: 'none',
-                fontSize: '0.9rem',
-                fontWeight: '600',
                 color: isActive('/') ? 'var(--accent-primary)' : 'var(--text-secondary)',
                 background: isActive('/') ? 'var(--accent-soft-bg)' : 'transparent',
                 border: `1px solid ${isActive('/') ? 'rgba(37, 99, 235, 0.2)' : 'transparent'}`,
-                transition: 'var(--transition-fast)',
               }}
             >
               Feed Dashboard
             </Link>
             <Link
               to="/report"
+              className="navbar-link"
               style={{
-                padding: '8px 14px',
-                borderRadius: '10px',
-                textDecoration: 'none',
-                fontSize: '0.9rem',
-                fontWeight: '600',
                 color: isActive('/report') ? 'var(--accent-primary)' : 'var(--text-secondary)',
                 background: isActive('/report') ? 'var(--accent-soft-bg)' : 'transparent',
                 border: `1px solid ${isActive('/report') ? 'rgba(37, 99, 235, 0.2)' : 'transparent'}`,
-                transition: 'var(--transition-fast)',
               }}
             >
               Report Item
             </Link>
-            <Link
-              to="/claims"
-              style={{
-                padding: '8px 14px',
-                borderRadius: '10px',
-                textDecoration: 'none',
-                fontSize: '0.9rem',
-                fontWeight: '600',
-                color: isActive('/claims') ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                background: isActive('/claims') ? 'var(--accent-soft-bg)' : 'transparent',
-                border: `1px solid ${isActive('/claims') ? 'rgba(37, 99, 235, 0.2)' : 'transparent'}`,
-                transition: 'var(--transition-fast)',
-              }}
-            >
-              My Claims
-            </Link>
+            {user.role !== 'admin' && (
+              <Link
+                to="/claims"
+                className="navbar-link"
+                style={{
+                  color: isActive('/claims') ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                  background: isActive('/claims') ? 'var(--accent-soft-bg)' : 'transparent',
+                  border: `1px solid ${isActive('/claims') ? 'rgba(37, 99, 235, 0.2)' : 'transparent'}`,
+                }}
+              >
+                My Claims
+              </Link>
+            )}
             <Link
               to="/about"
+              className="navbar-link"
               style={{
-                padding: '8px 14px',
-                borderRadius: '10px',
-                textDecoration: 'none',
-                fontSize: '0.9rem',
-                fontWeight: '600',
                 color: isActive('/about') ? 'var(--accent-primary)' : 'var(--text-secondary)',
                 background: isActive('/about') ? 'var(--accent-soft-bg)' : 'transparent',
                 border: `1px solid ${isActive('/about') ? 'rgba(37, 99, 235, 0.2)' : 'transparent'}`,
-                transition: 'var(--transition-fast)',
               }}
             >
               About App
@@ -156,16 +130,12 @@ const Navbar = () => {
             {user.role === 'admin' && (
               <Link
                 to="/admin"
+                className="navbar-link"
                 style={{
-                  padding: '8px 14px',
-                  borderRadius: '10px',
-                  textDecoration: 'none',
-                  fontSize: '0.9rem',
                   fontWeight: '700',
                   color: isActive('/admin') ? 'var(--color-success)' : 'var(--text-secondary)',
                   background: isActive('/admin') ? 'var(--color-success-bg)' : 'transparent',
                   border: `1px dashed ${isActive('/admin') ? 'var(--color-success)' : 'transparent'}`,
-                  transition: 'var(--transition-fast)',
                 }}
               >
                 🛡️ Admin Moderation
@@ -175,10 +145,10 @@ const Navbar = () => {
         )}
 
         {/* Right side Action Bar */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', position: 'relative' }}>
+        <div className="navbar-actions">
           {/* Notification Alert Bell (When logged in) */}
           {user && (
-            <div style={{ position: 'relative' }}>
+            <div>
               <button
                 onClick={() => setIsNotificationsOpen((prev) => !prev)}
                 style={{
@@ -295,12 +265,12 @@ const Navbar = () => {
 
           {/* User Controls */}
           {user ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--text-primary)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', maxWidth: '130px' }}>
+                <span style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
                   {user.name}
                 </span>
-                <span style={{ fontSize: '0.7rem', fontWeight: '500', color: 'var(--text-tertiary)' }}>
+                <span style={{ fontSize: '0.7rem', fontWeight: '500', color: 'var(--text-tertiary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
                   {user.studentId}
                 </span>
               </div>
@@ -320,16 +290,17 @@ const Navbar = () => {
                   fontWeight: '700',
                   color: 'var(--text-primary)',
                   cursor: 'pointer',
+                  flexShrink: 0,
                 }}
-                onClick={() => navigate('/claims')}
-                title="View claims & Profile"
+                onClick={() => navigate(user.role === 'admin' ? '/admin' : '/claims')}
+                title={user.role === 'admin' ? 'Admin Moderation' : 'View claims & Profile'}
               >
                 {user.name.charAt(0).toUpperCase()}
               </div>
 
               <button
                 className="btn btn-secondary"
-                style={{ padding: '8px 12px', fontSize: '0.8rem', borderRadius: '8px' }}
+                style={{ padding: '8px 12px', fontSize: '0.8rem', borderRadius: '8px', whiteSpace: 'nowrap' }}
                 onClick={handleLogout}
               >
                 Logout

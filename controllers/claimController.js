@@ -12,6 +12,11 @@ import {
 // @route   POST /api/claims
 // @access  Private
 const submitClaim = asyncHandler(async (req, res) => {
+  if (req.user.role === 'admin') {
+    res.status(403);
+    throw new Error('Admins moderate claims and cannot submit ownership claims');
+  }
+
   const { itemId, itemType, claimReason, proofDetails, studentIdProvided } = req.body;
 
   if (!itemId || !itemType || !claimReason) {

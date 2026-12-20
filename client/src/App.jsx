@@ -48,7 +48,7 @@ function App() {
                   <Route
                     path="/claims"
                     element={
-                      <ProtectedRoute>
+                      <ProtectedRoute studentOnly={true}>
                         <MyClaims />
                       </ProtectedRoute>
                     }
