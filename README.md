@@ -1,5 +1,9 @@
 # CampusConnect
 
+> **LOST AND FOUND HUB**
+
+> **Live Demo:** https://campusconnect-2b6g.onrender.com
+
 A full-stack campus **Lost & Found** management platform built with Node.js (ES Modules), Express 5, MongoDB, WebSockets, and React 19 + Vite. CampusConnect gives students and campus administrators a single real-time portal to report misplaced belongings, catalog found items, verify ownership claims, and coordinate safe returns.
 
 ---
